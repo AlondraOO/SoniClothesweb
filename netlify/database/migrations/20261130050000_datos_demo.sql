@@ -1,5 +1,3 @@
-BEGIN;
-
 INSERT INTO usuario(nombre, nombre_usuario, correo, hash_contrasena, rol, activo)
 SELECT 'Administrador', 'admin', 'admin@soniclothes.com', 'scrypt:c2bfad15a893bcc46b1928f34c8fbc25:8d2dc13a6bed5222c64e92561955215ff1d19376d07fc9f87df23b28696b1b67', 'administrador', true
 WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE nombre_usuario = 'admin');
@@ -51,5 +49,3 @@ CROSS JOIN producto p
 WHERE pr.correo = 'norte@example.com'
   AND NOT EXISTS (SELECT 1 FROM propuesta_prenda r WHERE r.id_producto = p.id_producto)
 ON CONFLICT DO NOTHING;
-
-COMMIT;
