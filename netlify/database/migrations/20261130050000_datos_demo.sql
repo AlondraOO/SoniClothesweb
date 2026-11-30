@@ -1,4 +1,3 @@
-cat << 'EOF' > netlify/database/migrations/12_datos_demo.sql
 BEGIN;
 
 INSERT INTO usuario(nombre, nombre_usuario, correo, hash_contrasena, rol, activo)
@@ -54,4 +53,3 @@ WHERE pr.correo = 'norte@example.com'
 ON CONFLICT DO NOTHING;
 
 COMMIT;
-EOF
