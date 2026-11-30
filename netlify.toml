@@ -1,5 +1,6 @@
 [build]
   publish = "netlify/static"
+  command = "node -e \"const fs=require('fs'); fs.mkdirSync('netlify/static', {recursive:true}); if (fs.existsSync('public')) fs.cpSync('public', 'netlify/static', {recursive:true});\""
 
 [build.environment]
   NODE_VERSION = "24"
