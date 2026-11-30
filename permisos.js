@@ -47,18 +47,36 @@ function instalar(app, db, ruta) {
   });
 
   // Lista los proveedores y sus solicitudes para el panel de administración.
-  ruta('get', '/api/permisos-productos', async (req, res) => {
-    res.json(
-      (
-        await db.query(`SELECT p.id_proveedor,p.nombre,u.nombre AS responsable,u.correo,
-   COALESCE(pp.puede_subir,FALSE) AS puede_subir,
-   COALESCE(pp.estado_solicitud,'no_solicitado') AS estado_solicitud,pp.solicitado_en,pp.actualizado_en
-   FROM proveedor p JOIN usuario u ON u.id_proveedor=p.id_proveedor AND u.rol='proveedor'
-   LEFT JOIN permiso_producto_proveedor pp USING(id_proveedor)
-   WHERE u.activo=TRUE ORDER BY (pp.estado_solicitud='pendiente') DESC,p.nombre`)
-      ).rows
-    );
-  });
+ruta('get', '/api/permisos-productos', async (req, res) => {
+  try {
+    const result = await db.query(`
+      SELECT
+        p.id_proveedor,
+        p.nombre,
+        u.nombre AS responsable,
+        u.correo,
+        COALESCE(pp.puede_subir, FALSE) AS puede_subir,
+        COALESCE(pp.estado_solicitud, 'no_solicitado') AS estado_solicitud,
+        pp.solicitado_en,
+        pp.actualizado_en
+      FROM proveedor p
+      JOIN usuario u
+        ON u.id_proveedor = p.id_proveedor
+       AND u.rol = 'proveedor'
+      LEFT JOIN permiso_producto_proveedor pp
+        USING (id_proveedor)
+      WHERE u.activo = TRUE
+      ORDER BY (pp.estado_solicitud = 'pendiente') DESC, p.nombre
+    `);
+
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({
+      error: 'Error al consultar permisos de productos',
+      detalle: err.message,
+    });
+  }
+});
 
   // Aplica la decisión de administración sobre el permiso de un proveedor.
   ruta('post', '/api/permisos-productos/:id', async (req, res) => {
